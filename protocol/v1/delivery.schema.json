@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Delivery",
+  "description": "One host invocation. The session and page receipt stay with the host.",
+  "type": "object",
+  "properties": {
+    "attempt": {
+      "$ref": "#/$defs/Attempt"
+    },
+    "channel": {
+      "$ref": "#/$defs/Channel"
+    },
+    "message": {
+      "$ref": "#/$defs/Message"
+    },
+    "reader": {
+      "$ref": "#/$defs/Reader"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "attempt",
+    "channel",
+    "reader",
+    "message"
+  ],
+  "$defs": {
+    "Attempt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Author": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Channel": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Kind": {
+      "type": "string",
+      "enum": [
+        "note",
+        "work"
+      ]
+    },
+    "Message": {
+      "type": "object",
+      "properties": {
+        "author": {
+          "$ref": "#/$defs/Author"
+        },
+        "body": {
+          "type": "string"
+        },
+        "key": {
+          "$ref": "#/$defs/Key"
+        },
+        "kind": {
+          "$ref": "#/$defs/Kind"
+        },
+        "seq": {
+          "$ref": "#/$defs/Sequence"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "author",
+        "key",
+        "kind",
+        "body"
+      ]
+    },
+    "Reader": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Sequence": {
+      "description": "Permanent one-based message number within one channel.",
+      "type": "integer",
+      "format": "uint64",
+      "maximum": 18446744073709551615,
+      "minimum": 1
+    }
+  }
+}

@@ -1,0 +1,496 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Reply",
+  "description": "The wire format has no extra envelope or success tag.",
+  "anyOf": [
+    {
+      "type": "object",
+      "properties": {
+        "seq": {
+          "$ref": "#/$defs/Sequence"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "seq"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "$ref": "#/$defs/Position"
+        },
+        "session": {
+          "$ref": "#/$defs/Session"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "session",
+        "cursor"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "messages": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "receipt": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "messages",
+        "receipt"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "messages": {
+          "$ref": "#/$defs/Messages"
+        },
+        "receipt": {
+          "$ref": "#/$defs/Receipt"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "messages",
+        "receipt"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "$ref": "#/$defs/Position"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "cursor"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "retired": {
+          "$ref": "#/$defs/Retired"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "retired"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "floor": {
+          "$ref": "#/$defs/Position"
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Message"
+          }
+        },
+        "tail": {
+          "$ref": "#/$defs/Position"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "messages",
+        "floor",
+        "tail"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "floor": {
+          "$ref": "#/$defs/Position"
+        },
+        "tail": {
+          "$ref": "#/$defs/Position"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "floor",
+        "tail"
+      ]
+    },
+    {
+      "$ref": "#/$defs/WorkState"
+    },
+    {
+      "$ref": "#/$defs/Failure"
+    }
+  ],
+  "$defs": {
+    "Author": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Failure": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "error": {
+              "type": "string",
+              "const": "invalid_request"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "error"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "error": {
+              "type": "string",
+              "const": "key_conflict"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "error"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "error": {
+              "type": "string",
+              "const": "reader_exists"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "error"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "error": {
+              "type": "string",
+              "const": "unknown_reader"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "error"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "error": {
+              "type": "string",
+              "const": "stale_session"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "error"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "error": {
+              "type": "string",
+              "const": "page_pending"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "error"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "error": {
+              "type": "string",
+              "const": "stale_receipt"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "error"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "error": {
+              "type": "string",
+              "const": "cursor_expired"
+            },
+            "floor": {
+              "$ref": "#/$defs/Position"
+            },
+            "tail": {
+              "$ref": "#/$defs/Position"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "error",
+            "floor",
+            "tail"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "error": {
+              "type": "string",
+              "const": "cursor_ahead"
+            },
+            "floor": {
+              "$ref": "#/$defs/Position"
+            },
+            "tail": {
+              "$ref": "#/$defs/Position"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "error",
+            "floor",
+            "tail"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "error": {
+              "type": "string",
+              "const": "unknown_message"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "error"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "error": {
+              "type": "string",
+              "const": "not_work"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "error"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "error": {
+              "type": "string",
+              "const": "busy"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "error"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "error": {
+              "type": "string",
+              "const": "already_completed"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "error"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "error": {
+              "type": "string",
+              "const": "stale_claim"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "error"
+          ]
+        }
+      ]
+    },
+    "Generation": {
+      "description": "One-based lease number scoped to a single work message.",
+      "type": "integer",
+      "format": "uint64",
+      "maximum": 18446744073709551615,
+      "minimum": 1
+    },
+    "Key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Kind": {
+      "type": "string",
+      "enum": [
+        "note",
+        "work"
+      ]
+    },
+    "Message": {
+      "type": "object",
+      "properties": {
+        "author": {
+          "$ref": "#/$defs/Author"
+        },
+        "body": {
+          "type": "string"
+        },
+        "key": {
+          "$ref": "#/$defs/Key"
+        },
+        "kind": {
+          "$ref": "#/$defs/Kind"
+        },
+        "seq": {
+          "$ref": "#/$defs/Sequence"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "author",
+        "key",
+        "kind",
+        "body"
+      ]
+    },
+    "Messages": {
+      "description": "A page that requires an acknowledgement.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Message"
+      },
+      "minItems": 1
+    },
+    "Position": {
+      "description": "Last accounted-for position. Zero denotes the start of a channel.",
+      "type": "integer",
+      "format": "uint64",
+      "maximum": 18446744073709551615,
+      "minimum": 0
+    },
+    "Receipt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Retired": {
+      "description": "A successful retirement always carries the literal `true`.",
+      "type": "boolean",
+      "const": true
+    },
+    "Sequence": {
+      "description": "Permanent one-based message number within one channel.",
+      "type": "integer",
+      "format": "uint64",
+      "maximum": 18446744073709551615,
+      "minimum": 1
+    },
+    "Session": {
+      "type": "string",
+      "minLength": 1
+    },
+    "WorkState": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "const": "available"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "expires_at_ms": {
+              "type": "integer",
+              "format": "uint64",
+              "maximum": 18446744073709551615,
+              "minimum": 0
+            },
+            "generation": {
+              "$ref": "#/$defs/Generation"
+            },
+            "state": {
+              "type": "string",
+              "const": "claimed"
+            },
+            "worker": {
+              "$ref": "#/$defs/Worker"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "worker",
+            "generation",
+            "expires_at_ms"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "generation": {
+              "$ref": "#/$defs/Generation"
+            },
+            "state": {
+              "type": "string",
+              "const": "completed"
+            },
+            "worker": {
+              "$ref": "#/$defs/Worker"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "worker",
+            "generation"
+          ]
+        }
+      ]
+    },
+    "Worker": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

@@ -1,0 +1,8 @@
+# Local planning, private specifications and model-checking output.
+/AGENTS.md
+/TASKS.md
+/tla/
+/target/
+.env
+.env.local
+.direnv/

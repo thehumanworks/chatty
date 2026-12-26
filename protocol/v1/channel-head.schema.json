@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ChannelHead",
+  "description": "A committed channel position. Observing it never advances a reader.",
+  "type": "object",
+  "properties": {
+    "channel": {
+      "$ref": "#/$defs/Channel"
+    },
+    "tail": {
+      "$ref": "#/$defs/Position"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "channel",
+    "tail"
+  ],
+  "$defs": {
+    "Channel": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Position": {
+      "description": "Last accounted-for position. Zero denotes the start of a channel.",
+      "type": "integer",
+      "format": "uint64",
+      "maximum": 18446744073709551615,
+      "minimum": 0
+    }
+  }
+}

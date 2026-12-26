@@ -1,0 +1,89 @@
+{
+  "replies": {
+    "published": { "seq": 1 },
+    "opened": { "session": "s", "cursor": 0 },
+    "empty": { "messages": [], "receipt": null },
+    "page": {
+      "messages": [{ "seq": 3, "author": "a", "key": "k", "kind": "note", "body": "done" }],
+      "receipt": "p"
+    },
+    "acknowledged": { "cursor": 3 },
+    "retired": { "retired": true },
+    "snapshot": {
+      "messages": [{ "seq": 3, "author": "a", "key": "k", "kind": "note", "body": "done" }],
+      "floor": 1, "tail": 4
+    },
+    "compacted": { "floor": 1, "tail": 4 },
+    "available": { "state": "available" },
+    "claimed": { "state": "claimed", "worker": "w", "generation": 1, "expires_at_ms": 100 },
+    "completed": { "state": "completed", "worker": "w", "generation": 1 },
+    "invalid_request": { "error": "invalid_request" },
+    "key_conflict": { "error": "key_conflict" },
+    "reader_exists": { "error": "reader_exists" },
+    "unknown_reader": { "error": "unknown_reader" },
+    "stale_session": { "error": "stale_session" },
+    "page_pending": { "error": "page_pending" },
+    "stale_receipt": { "error": "stale_receipt" },
+    "cursor_expired": { "error": "cursor_expired", "floor": 3, "tail": 4 },
+    "cursor_ahead": { "error": "cursor_ahead", "floor": 0, "tail": 1 },
+    "unknown_message": { "error": "unknown_message" },
+    "not_work": { "error": "not_work" },
+    "busy": { "error": "busy" },
+    "already_completed": { "error": "already_completed" },
+    "stale_claim": { "error": "stale_claim" }
+  },
+  "cases": [
+    {
+      "request": { "op": "publish", "channel": "dev", "author": "a", "key": "k", "kind": "note", "body": "done" },
+      "accept": ["published", "key_conflict"]
+    },
+    {
+      "request": { "op": "register", "channel": "dev", "reader": "r" },
+      "accept": ["opened", "reader_exists"]
+    },
+    {
+      "request": { "op": "resume", "channel": "dev", "reader": "r" },
+      "accept": ["opened", "unknown_reader"]
+    },
+    {
+      "request": { "op": "read", "channel": "dev", "reader": "r", "session": "s", "limit": 1 },
+      "accept": ["empty", "page", "stale_session", "page_pending"]
+    },
+    {
+      "request": { "op": "ack", "channel": "dev", "reader": "r", "session": "s", "receipt": "p" },
+      "accept": ["acknowledged", "stale_session", "stale_receipt"]
+    },
+    {
+      "request": { "op": "retire", "channel": "dev", "reader": "r", "session": "s" },
+      "accept": ["retired", "stale_session"]
+    },
+    {
+      "request": { "op": "read_after", "channel": "dev", "after": 2, "limit": 1 },
+      "accept": ["snapshot", "cursor_ahead", "cursor_expired"]
+    },
+    {
+      "request": { "op": "compact", "channel": "dev" },
+      "accept": ["compacted"]
+    },
+    {
+      "request": { "op": "work_status", "channel": "dev", "seq": 1 },
+      "accept": ["available", "claimed", "completed", "unknown_message", "not_work"]
+    },
+    {
+      "request": { "op": "claim", "channel": "dev", "seq": 1, "worker": "w" },
+      "accept": ["claimed", "busy", "already_completed", "unknown_message", "not_work"]
+    },
+    {
+      "request": { "op": "renew", "channel": "dev", "seq": 1, "worker": "w", "generation": 1 },
+      "accept": ["claimed", "stale_claim", "unknown_message", "not_work"]
+    },
+    {
+      "request": { "op": "release", "channel": "dev", "seq": 1, "worker": "w", "generation": 1 },
+      "accept": ["available", "stale_claim", "unknown_message", "not_work"]
+    },
+    {
+      "request": { "op": "complete", "channel": "dev", "seq": 1, "worker": "w", "generation": 1 },
+      "accept": ["completed", "stale_claim", "unknown_message", "not_work"]
+    }
+  ]
+}

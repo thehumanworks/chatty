@@ -1,0 +1,404 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Request",
+  "description": "A single command addressed to one channel.",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "author": {
+          "$ref": "#/$defs/Author"
+        },
+        "body": {
+          "type": "string"
+        },
+        "channel": {
+          "$ref": "#/$defs/Channel"
+        },
+        "key": {
+          "$ref": "#/$defs/Key"
+        },
+        "kind": {
+          "$ref": "#/$defs/Kind"
+        },
+        "op": {
+          "type": "string",
+          "const": "publish"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "channel",
+        "author",
+        "key",
+        "kind",
+        "body"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "$ref": "#/$defs/Channel"
+        },
+        "op": {
+          "type": "string",
+          "const": "register"
+        },
+        "reader": {
+          "$ref": "#/$defs/Reader"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "channel",
+        "reader"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "$ref": "#/$defs/Channel"
+        },
+        "op": {
+          "type": "string",
+          "const": "resume"
+        },
+        "reader": {
+          "$ref": "#/$defs/Reader"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "channel",
+        "reader"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "$ref": "#/$defs/Channel"
+        },
+        "limit": {
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 18446744073709551615,
+          "minimum": 1
+        },
+        "op": {
+          "type": "string",
+          "const": "read"
+        },
+        "reader": {
+          "$ref": "#/$defs/Reader"
+        },
+        "session": {
+          "$ref": "#/$defs/Session"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "channel",
+        "reader",
+        "session",
+        "limit"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "$ref": "#/$defs/Channel"
+        },
+        "op": {
+          "type": "string",
+          "const": "ack"
+        },
+        "reader": {
+          "$ref": "#/$defs/Reader"
+        },
+        "receipt": {
+          "$ref": "#/$defs/Receipt"
+        },
+        "session": {
+          "$ref": "#/$defs/Session"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "channel",
+        "reader",
+        "session",
+        "receipt"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "$ref": "#/$defs/Channel"
+        },
+        "op": {
+          "type": "string",
+          "const": "retire"
+        },
+        "reader": {
+          "$ref": "#/$defs/Reader"
+        },
+        "session": {
+          "$ref": "#/$defs/Session"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "channel",
+        "reader",
+        "session"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "after": {
+          "$ref": "#/$defs/Position"
+        },
+        "channel": {
+          "$ref": "#/$defs/Channel"
+        },
+        "limit": {
+          "type": "integer",
+          "format": "uint64",
+          "maximum": 18446744073709551615,
+          "minimum": 1
+        },
+        "op": {
+          "type": "string",
+          "const": "read_after"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "channel",
+        "after",
+        "limit"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "$ref": "#/$defs/Channel"
+        },
+        "op": {
+          "type": "string",
+          "const": "compact"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "channel"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "$ref": "#/$defs/Channel"
+        },
+        "op": {
+          "type": "string",
+          "const": "work_status"
+        },
+        "seq": {
+          "$ref": "#/$defs/Sequence"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "channel",
+        "seq"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "$ref": "#/$defs/Channel"
+        },
+        "op": {
+          "type": "string",
+          "const": "claim"
+        },
+        "seq": {
+          "$ref": "#/$defs/Sequence"
+        },
+        "worker": {
+          "$ref": "#/$defs/Worker"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "channel",
+        "seq",
+        "worker"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "$ref": "#/$defs/Channel"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "op": {
+          "type": "string",
+          "const": "renew"
+        },
+        "seq": {
+          "$ref": "#/$defs/Sequence"
+        },
+        "worker": {
+          "$ref": "#/$defs/Worker"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "channel",
+        "seq",
+        "worker",
+        "generation"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "$ref": "#/$defs/Channel"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "op": {
+          "type": "string",
+          "const": "release"
+        },
+        "seq": {
+          "$ref": "#/$defs/Sequence"
+        },
+        "worker": {
+          "$ref": "#/$defs/Worker"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "channel",
+        "seq",
+        "worker",
+        "generation"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "$ref": "#/$defs/Channel"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "op": {
+          "type": "string",
+          "const": "complete"
+        },
+        "seq": {
+          "$ref": "#/$defs/Sequence"
+        },
+        "worker": {
+          "$ref": "#/$defs/Worker"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "channel",
+        "seq",
+        "worker",
+        "generation"
+      ]
+    }
+  ],
+  "$defs": {
+    "Author": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Channel": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Generation": {
+      "description": "One-based lease number scoped to a single work message.",
+      "type": "integer",
+      "format": "uint64",
+      "maximum": 18446744073709551615,
+      "minimum": 1
+    },
+    "Key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Kind": {
+      "type": "string",
+      "enum": [
+        "note",
+        "work"
+      ]
+    },
+    "Position": {
+      "description": "Last accounted-for position. Zero denotes the start of a channel.",
+      "type": "integer",
+      "format": "uint64",
+      "maximum": 18446744073709551615,
+      "minimum": 0
+    },
+    "Reader": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Receipt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Sequence": {
+      "description": "Permanent one-based message number within one channel.",
+      "type": "integer",
+      "format": "uint64",
+      "maximum": 18446744073709551615,
+      "minimum": 1
+    },
+    "Session": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Worker": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

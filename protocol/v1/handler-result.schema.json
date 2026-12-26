@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HandlerResult",
+  "description": "A handler reports the outcome of a specific invocation.",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "attempt": {
+          "$ref": "#/$defs/Attempt"
+        },
+        "outcome": {
+          "type": "string",
+          "const": "handled"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "outcome",
+        "attempt"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "attempt": {
+          "$ref": "#/$defs/Attempt"
+        },
+        "outcome": {
+          "type": "string",
+          "const": "retry"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "outcome",
+        "attempt"
+      ]
+    }
+  ],
+  "$defs": {
+    "Attempt": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
