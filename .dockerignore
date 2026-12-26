@@ -28,6 +28,7 @@
 !crates/storage/Cargo.toml
 !crates/storage/src/lib.rs
 !crates/storage/src/001_core.sql
+!crates/storage/src/002_collaboration.sql
 !crates/storage/tests/schema.rs
 !scripts/agent-context.py
 !scripts/check-agent.sh

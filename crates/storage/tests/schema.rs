@@ -111,12 +111,32 @@ fn positions_sort_across_the_signed_integer_boundary() -> TestResult {
 fn startup_rejects_a_newer_schema() -> TestResult {
     let dir = tempfile::tempdir()?;
     let path = dir.path().join("board.db");
-    open_writer(&path)?.execute_batch("PRAGMA user_version = 2;")?;
+    open_writer(&path)?.execute_batch("PRAGMA user_version = 3;")?;
     assert!(
         open_writer(&path)
             .unwrap_err()
             .to_string()
-            .contains("version 2")
+            .contains("version 3")
     );
+    Ok(())
+}
+
+#[test]
+fn upgrade_preserves_existing_positions_and_does_not_invent_peers() -> TestResult {
+    let dir = tempfile::tempdir()?;
+    let path = dir.path().join("board.db");
+    let db = Connection::open(&path)?;
+    db.execute_batch(include_str!("../src/001_core.sql"))?;
+    db.execute_batch(
+        "INSERT INTO channels VALUES ('dev', zeroblob(8), x'0000000000000001');
+         INSERT INTO publications VALUES ('dev', x'0000000000000001', 'ci', 'k', 'note', 'plain');
+         INSERT INTO subscriptions VALUES ('dev', 'review', zeroblob(8));",
+    )?;
+    drop(db);
+    let db = open_writer(&path)?;
+    assert_eq!(tail(&db)?, 1);
+    assert!(db.prepare("SELECT 1 FROM subscriptions")?.exists([])?);
+    assert!(!db.prepare("SELECT 1 FROM memberships")?.exists([])?);
+    assert!(!db.prepare("SELECT 1 FROM agent_posts")?.exists([])?);
     Ok(())
 }

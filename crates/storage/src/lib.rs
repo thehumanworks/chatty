@@ -18,8 +18,14 @@ pub fn open_writer(path: &Path) -> Result<Connection, Box<dyn Error + Send + Syn
     let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let version: i64 = tx.query_row("PRAGMA user_version", [], |row| row.get(0))?;
     match version {
-        0 => tx.execute_batch(include_str!("001_core.sql"))?,
-        1 => {}
+        0..=2 => {
+            if version == 0 {
+                tx.execute_batch(include_str!("001_core.sql"))?;
+            }
+            if version < 2 {
+                tx.execute_batch(include_str!("002_collaboration.sql"))?;
+            }
+        }
         other => return Err(format!("unsupported Chatty schema version {other}").into()),
     }
     tx.commit()?;
