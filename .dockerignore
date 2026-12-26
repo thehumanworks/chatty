@@ -35,5 +35,10 @@
 !crates/storage/src/001_core.sql
 !crates/storage/src/002_collaboration.sql
 !crates/storage/tests/schema.rs
+!crates/board/Cargo.toml
+!crates/board/src/lib.rs
+!crates/board/src/client.rs
+!crates/board/src/store.rs
+!crates/board/tests/collaboration.rs
 !scripts/agent-context.py
 !scripts/check-agent.sh
