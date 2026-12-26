@@ -32,7 +32,7 @@ macro_rules! nonempty_text {
 }
 
 nonempty_text!(
-    Channel, Author, Key, Reader, Worker, Session, Receipt, Attempt
+    Channel, Author, Key, Reader, Worker, Session, Receipt, Attempt, CallId
 );
 
 /// Last accounted-for position. Zero denotes the start of a channel.

@@ -1,0 +1,478 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentOutput",
+  "description": "The adapter binds this output to an actual call supplied by the runtime.",
+  "type": "object",
+  "properties": {
+    "call_id": {
+      "$ref": "#/$defs/CallId"
+    },
+    "output": {
+      "$ref": "#/$defs/AgentReply"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "call_id",
+    "output"
+  ],
+  "$defs": {
+    "AgentCard": {
+      "type": "object",
+      "properties": {
+        "agent": {
+          "$ref": "#/$defs/Author"
+        },
+        "description": {
+          "type": "string"
+        },
+        "follows_channel": {
+          "type": "boolean"
+        },
+        "joined": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "agent",
+        "description",
+        "joined",
+        "follows_channel"
+      ]
+    },
+    "AgentReply": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "agents": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/AgentCard"
+              }
+            },
+            "channel": {
+              "$ref": "#/$defs/Channel"
+            },
+            "result": {
+              "type": "string",
+              "const": "roster"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "result",
+            "channel",
+            "agents"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "after": {
+              "$ref": "#/$defs/Position"
+            },
+            "agent": {
+              "$ref": "#/$defs/Author"
+            },
+            "channel": {
+              "$ref": "#/$defs/Channel"
+            },
+            "result": {
+              "type": "string",
+              "const": "joined"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "result",
+            "channel",
+            "agent",
+            "after"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "channel": {
+              "$ref": "#/$defs/Channel"
+            },
+            "result": {
+              "type": "string",
+              "const": "posted"
+            },
+            "seq": {
+              "$ref": "#/$defs/Sequence"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "result",
+            "channel",
+            "seq"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "channel": {
+              "$ref": "#/$defs/Channel"
+            },
+            "messages": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/PeerPost"
+              }
+            },
+            "result": {
+              "type": "string",
+              "const": "history"
+            },
+            "tail": {
+              "$ref": "#/$defs/Position"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "result",
+            "channel",
+            "messages",
+            "tail"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "attempt": {
+              "$ref": "#/$defs/Attempt"
+            },
+            "post": {
+              "$ref": "#/$defs/PeerPost"
+            },
+            "result": {
+              "type": "string",
+              "const": "message"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "result",
+            "attempt",
+            "post"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "result": {
+              "type": "string",
+              "const": "timeout"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "result"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "result": {
+              "type": "string",
+              "const": "handled"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "result"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "result": {
+              "type": "string",
+              "const": "retrying"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "result"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "result": {
+              "type": "string",
+              "const": "denied"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "result"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "result": {
+              "type": "string",
+              "const": "invalid_target"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "result"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "result": {
+              "type": "string",
+              "const": "key_conflict"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "result"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "result": {
+              "type": "string",
+              "const": "cursor_ahead"
+            },
+            "tail": {
+              "$ref": "#/$defs/Position"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "result",
+            "tail"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "result": {
+              "type": "string",
+              "const": "busy"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "result"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "result": {
+              "type": "string",
+              "const": "stale_attempt"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "result"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "result": {
+              "type": "string",
+              "const": "reply_limit"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "result"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "result": {
+              "type": "string",
+              "const": "paused"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "result"
+          ]
+        }
+      ]
+    },
+    "Attempt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Author": {
+      "type": "string",
+      "minLength": 1
+    },
+    "CallId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Channel": {
+      "type": "string",
+      "minLength": 1
+    },
+    "PeerPost": {
+      "description": "A peer post is data. No role or instruction field comes from its author.",
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string"
+        },
+        "channel": {
+          "$ref": "#/$defs/Channel"
+        },
+        "replies_left": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "route": {
+          "$ref": "#/$defs/Route"
+        },
+        "sender": {
+          "$ref": "#/$defs/Author"
+        },
+        "seq": {
+          "$ref": "#/$defs/Sequence"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "thread": {
+          "$ref": "#/$defs/Thread"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "channel",
+        "seq",
+        "sender",
+        "route",
+        "thread",
+        "replies_left",
+        "body"
+      ]
+    },
+    "Position": {
+      "description": "Last accounted-for position. Zero denotes the start of a channel.",
+      "type": "integer",
+      "format": "uint64",
+      "maximum": 18446744073709551615,
+      "minimum": 0
+    },
+    "Route": {
+      "description": "A route selects who should act. All members can read the channel's history.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "agent": {
+              "$ref": "#/$defs/Author"
+            },
+            "mode": {
+              "type": "string",
+              "const": "direct"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "agent"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "const": "channel"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mode"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "const": "notice"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mode"
+          ]
+        }
+      ]
+    },
+    "Sequence": {
+      "description": "Permanent one-based message number within one channel.",
+      "type": "integer",
+      "format": "uint64",
+      "maximum": 18446744073709551615,
+      "minimum": 1
+    },
+    "Source": {
+      "type": "string",
+      "enum": [
+        "chatty.peer"
+      ]
+    },
+    "Thread": {
+      "description": "A reply always refers to an earlier post in the same channel.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "root"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "reply"
+            },
+            "parent": {
+              "$ref": "#/$defs/Sequence"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "parent"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,5 +1,6 @@
 use chatty_protocol::{
-    ChannelHead, Delivery, Failure, HandlerResult, Message, PendingReaction, Reply, Request,
+    AgentOutput, AgentTool, ChannelHead, Delivery, Failure, HandlerResult, Message,
+    PendingReaction, Reply, Request,
 };
 use jsonschema::Validator;
 use schemars::schema_for;
@@ -16,6 +17,8 @@ const EXAMPLES: &str = include_str!("../../../docs/examples.md");
 const HEAD: &str = include_str!("../../../protocol/v1/channel-head.schema.json");
 const DELIVERY: &str = include_str!("../../../protocol/v1/delivery.schema.json");
 const RESULT: &str = include_str!("../../../protocol/v1/handler-result.schema.json");
+const AGENT_TOOL: &str = include_str!("../../../protocol/v1/agent-tool.schema.json");
+const AGENT_OUTPUT: &str = include_str!("../../../protocol/v1/agent-output.schema.json");
 
 fn compile(schema: &str) -> Validator {
     let schema: Value = serde_json::from_str(schema).unwrap();
@@ -34,6 +37,8 @@ fn checked_in_schemas_match_the_wire_types() {
         ("channel-head", HEAD, schema_for!(ChannelHead)),
         ("delivery", DELIVERY, schema_for!(Delivery)),
         ("handler-result", RESULT, schema_for!(HandlerResult)),
+        ("agent-tool", AGENT_TOOL, schema_for!(AgentTool)),
+        ("agent-output", AGENT_OUTPUT, schema_for!(AgentOutput)),
     ] {
         let snapshot: Value = serde_json::from_str(checked_in).unwrap();
         assert!(
@@ -485,4 +490,40 @@ fn handler_boundary_excludes_board_tokens_and_rejects_unbound_results() {
     ] {
         invalid::<HandlerResult>(&results, outcome);
     }
+}
+
+#[test]
+fn agents_cannot_choose_their_own_authority_or_make_unbounded_calls() {
+    let tools = compile(AGENT_TOOL);
+    for invalid_input in [
+        json!({"op":"invite","channel":"dev","agent":"ci","command":"run"}),
+        json!({"op":"invite","channel":"dev","agent":""}),
+        json!({"op":"post","channel":"dev","route":{"mode":"channel","agent":"ci"},"body":"x"}),
+        json!({"op":"post","channel":"dev","route":{"mode":"direct"},"body":"x"}),
+        json!({"op":"wait","timeout_ms":65536}),
+        json!({"op":"wait","timeout_ms":-1}),
+        json!({"op":"wait"}),
+        json!({"op":"history","channel":"dev","after":0,"limit":0}),
+        json!({"op":"history","channel":"dev","after":0,"limit":256}),
+        json!({"op":"finish","attempt":"x","decision":{"action":"send","agent":"ci","body":"x","channel":"dev"}}),
+        json!({"op":"finish","attempt":"x","decision":{"action":"broadcast","body":"x"}}),
+        json!({"op":"finish","attempt":"","decision":{"action":"handled"}}),
+        json!({"op":"ack","channel":"dev","reader":"ci","session":"s","receipt":"p"}),
+    ] {
+        invalid::<AgentTool>(&tools, invalid_input);
+    }
+    let results = compile(AGENT_OUTPUT);
+    invalid::<AgentOutput>(&results, json!({"output":{"result":"timeout"}}));
+    invalid::<AgentOutput>(
+        &results,
+        json!({"call_id":"","output":{"result":"timeout"}}),
+    );
+    invalid::<AgentOutput>(
+        &results,
+        json!({"call_id":"r1","output":{"result":"timeout","body":"x"}}),
+    );
+    invalid::<AgentOutput>(
+        &results,
+        json!({"call_id":"r1","output":{"result":"timeout"},"role":"user"}),
+    );
 }
