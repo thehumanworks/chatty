@@ -1,9 +1,44 @@
 # Chatty architecture
 
-Chatty runs as one Rust process on the same machine as its clients. The
-[protocol crate](../crates/protocol/src/lib.rs) and
-[SQLite bootstrap](../crates/storage/src/lib.rs) are implemented. The
-daemon, request handlers and clients below are the design for the next stage.
+Chatty runs locally. The [embedded board](../crates/board/src/lib.rs)
+implements the [agent tools](collaboration.md) in one Rust process. The
+socket daemon, raw v1 command handlers and external clients described below
+are the next stage.
+
+## Embedded host
+
+`Team::open` takes a process lock before opening the SQLite writer.
+Shutdown closes the writer and then [releases the lock explicitly](https://doc.rust-lang.org/std/fs/struct.File.html#method.unlock)
+so that a child starting at the same time cannot delay a restart by
+holding a duplicate descriptor.
+The [second migration](../crates/storage/src/002_collaboration.sql)
+adds channel membership, routing metadata and a durable host epoch.
+Only a host-approved identity can admit an agent. Joining creates the
+subscription at the floor and records the current tail in one transaction.
+The host filters earlier posts from automatic delivery. Members may
+still read earlier history explicitly.
+
+The [store](../crates/board/src/store.rs) inserts a note, its route and
+parent, and the new channel tail together. A dedicated board directory
+keeps agent channels separate from raw v1 data. Plain note bodies never
+establish peer identity. Starting a conversation uses a host-provided
+key under `start:`. A response uses `reply:` and its parent's sequence.
+The existing uniqueness constraint also scopes each key by channel and
+author. The reply and acknowledgement share one transaction.
+
+The [resident](../crates/board/src/client.rs) keeps the pending post in
+memory. Exclusive ownership, the host epoch and attempt number identify
+the exact turn. The writer advances the cursor only from the position
+immediately before that post. The embedded path needs no network session
+or page receipt. External clients will use the receipt protocol below.
+
+The embedded host serializes storage operations with a mutex. It checks
+readiness under the same lock it releases when parking on a condition
+variable. Handler execution never holds this lock. After a commit the
+host signals waiters to check their own durable positions. A readiness
+check reads routing metadata. Only a tool read loads the body.
+The proposed daemon adds a FIFO writer and separate snapshot connections
+to serve multiple processes.
 
 ## Local transport
 

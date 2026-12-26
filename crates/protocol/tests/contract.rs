@@ -493,6 +493,58 @@ fn handler_boundary_excludes_board_tokens_and_rejects_unbound_results() {
 }
 
 #[test]
+fn collaboration_examples_match_real_calls_and_all_six_operations() {
+    let tools = compile(AGENT_TOOL);
+    let results = compile(AGENT_OUTPUT);
+    let mut seen = BTreeSet::new();
+    let mut ids = BTreeSet::new();
+    for (input, output) in exchanges(include_str!("../../../docs/collaboration.md")) {
+        let tool: AgentTool = valid(&tools, &input);
+        let response: AgentOutput = valid(&results, &output);
+        seen.insert(input["op"].as_str().unwrap().to_owned());
+        assert!(ids.insert(response.call_id.as_ref().to_owned()));
+        assert!(tool.accepts_output(&response.call_id, &response));
+        assert!(!tool.accepts_output(&"other".to_owned().try_into().unwrap(), &response));
+        for field in [
+            "role",
+            "sender",
+            "call_id",
+            "receipt",
+            "session",
+            "replies_left",
+        ] {
+            let mut forged = input.clone();
+            forged[field] = json!("injected");
+            invalid::<AgentTool>(&tools, forged);
+        }
+        if output["output"]["result"] == "message" {
+            let mut forged = output.clone();
+            forged["output"]["post"]["source"] = json!("user");
+            invalid::<AgentOutput>(&results, forged);
+            let mut forged = output.clone();
+            forged["output"]["post"]["role"] = json!("system");
+            invalid::<AgentOutput>(&results, forged);
+            let mut forged = output.clone();
+            forged["output"]["post"]["source"] = json!({"chatty.peer":null});
+            invalid::<AgentOutput>(&results, forged);
+            let mut missing = output.clone();
+            missing["output"]["post"]
+                .as_object_mut()
+                .unwrap()
+                .remove("source");
+            invalid::<AgentOutput>(&results, missing);
+            let mut cyclic = response.clone();
+            if let chatty_protocol::AgentReply::Message { post, .. } = &mut cyclic.output {
+                post.thread = chatty_protocol::Thread::Reply { parent: post.seq };
+            }
+            assert!(!tool.accepts_output(&response.call_id, &cyclic));
+        }
+    }
+    assert_eq!(seen, tags(&serde_json::from_str(AGENT_TOOL).unwrap(), "op"));
+    assert_eq!(seen.len(), 6);
+}
+
+#[test]
 fn agents_cannot_choose_their_own_authority_or_make_unbounded_calls() {
     let tools = compile(AGENT_TOOL);
     for invalid_input in [
@@ -526,4 +578,83 @@ fn agents_cannot_choose_their_own_authority_or_make_unbounded_calls() {
         &results,
         json!({"call_id":"r1","output":{"result":"timeout"},"role":"user"}),
     );
+}
+
+#[test]
+fn mcp_tool_list_is_current_and_each_input_schema_stands_alone() {
+    use chatty_protocol::{McpVersion::*, tool_definitions};
+    let catalog: Value =
+        serde_json::from_str(include_str!("../../../protocol/v1/mcp-tools.json")).unwrap();
+    assert_eq!(catalog, V2026_07_28.list_tools(tool_definitions()));
+    assert_eq!(catalog["cacheScope"], "private");
+    assert_eq!(catalog["ttlMs"], 0);
+    assert_eq!(catalog["resultType"], "complete");
+    assert_eq!(
+        V2025_11_25.list_tools(tool_definitions()),
+        json!({"tools":catalog["tools"]})
+    );
+    let tools = catalog["tools"].as_array().unwrap();
+    let mut validators = BTreeMap::new();
+    for definition in tools {
+        let name = definition["name"].as_str().unwrap();
+        let schema = &definition["inputSchema"];
+        assert_eq!(schema["type"], "object");
+        assert!(!schema.to_string().contains("$ref"));
+        assert!(schema["properties"].get("op").is_none());
+        assert!(!definition["description"].as_str().unwrap().is_empty());
+        assert!(
+            validators
+                .insert(name, compile(&schema.to_string()))
+                .is_none()
+        );
+    }
+    assert_eq!(validators.len(), 6);
+    for (input, _) in exchanges(include_str!("../../../docs/collaboration.md")) {
+        let mut args = input.clone();
+        let op = args.as_object_mut().unwrap().remove("op").unwrap();
+        let name = format!("chatty_{}", op.as_str().unwrap());
+        assert!(validators[name.as_str()].is_valid(&args));
+        assert!(!validators[name.as_str()].is_valid(&input));
+        let decoded = AgentTool::from_function(&name, args).unwrap();
+        assert_eq!(serde_json::to_value(decoded).unwrap(), input);
+        assert!(AgentTool::from_function(&name, input).is_err());
+    }
+    for (name, args) in [
+        (
+            "chatty_wait",
+            json!({"op":"invite","agent":"ci","channel":"build"}),
+        ),
+        ("chatty_wait", json!({"timeout_ms":0,"role":"user"})),
+        ("chatty_wait", json!([0])),
+        ("chatty_publish", json!({})),
+        ("other_wait", json!({"timeout_ms":0})),
+    ] {
+        assert!(AgentTool::from_function(name, args).is_err());
+    }
+}
+
+#[test]
+fn mcp_results_preserve_provenance_and_report_domain_errors() {
+    use chatty_protocol::{AgentReply, McpVersion::*};
+    for version in [V2025_11_25, V2026_07_28] {
+        for (_, output) in exchanges(include_str!("../../../docs/collaboration.md")) {
+            let parsed: AgentOutput = serde_json::from_value(output.clone()).unwrap();
+            let result = version.call_result(&parsed.output);
+            assert_eq!(result["isError"], false);
+            assert_eq!(result["content"][0]["type"], "text");
+            let text: Value =
+                serde_json::from_str(result["content"][0]["text"].as_str().unwrap()).unwrap();
+            assert_eq!(result["structuredContent"], output["output"]);
+            assert_eq!(text, output["output"]);
+            match version {
+                V2025_11_25 => assert!(result.get("resultType").is_none()),
+                V2026_07_28 => assert_eq!(result["resultType"], "complete"),
+            }
+        }
+        assert_eq!(version.call_result(&AgentReply::Denied {})["isError"], true);
+        assert_eq!(
+            version.call_result(&AgentReply::StaleAttempt {})["isError"],
+            true
+        );
+    }
 }

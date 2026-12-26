@@ -1,7 +1,7 @@
 use chatty_board::{Client, Limits, Profile, Readiness, Team};
 use chatty_protocol::{
-    AgentReply as Reply, AgentTool as Tool, Attempt, Author, Channel, Decision, PeerPost, Position,
-    Route, Source, Thread,
+    AgentOutput, AgentReply as Reply, AgentTool as Tool, Attempt, Author, Channel, Decision,
+    PeerPost, Position, Route, Source, Thread,
 };
 use std::{sync::Barrier, thread, time::Duration};
 use tempfile::TempDir;
@@ -113,6 +113,48 @@ fn forward(target: &str) -> Decision {
         agent: who(target),
         body: "pass it on".into(),
     }
+}
+
+#[test]
+fn documented_conversation_runs_against_the_board() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut builder = profile("builder", "build", true, true, false);
+    builder.description = "Builds".into();
+    let mut review = profile("review", "build", false, false, true);
+    review.description = "Reviews".into();
+    let team = Team::open(dir.path(), vec![builder, review], Limits::default()).unwrap();
+    let mut start = goal(&team, "builder", "build", "example");
+    let mut inbox = resident(&team, "review");
+    let mut attempt = None;
+    let blocks = include_str!("../../../docs/collaboration.md")
+        .split("```jsonl\n")
+        .skip(1);
+    let mut count = 0;
+    for (idx, block) in blocks.enumerate() {
+        let owner = if idx == 0 { &mut start } else { &mut inbox };
+        let mut lines = block.split_once("\n```").unwrap().0.lines();
+        while let Some(input) = lines.next() {
+            let mut tool: Tool = serde_json::from_str(input).unwrap();
+            let mut expected: AgentOutput = serde_json::from_str(lines.next().unwrap()).unwrap();
+            if let Tool::Finish { attempt: token, .. } = &mut tool {
+                *token = attempt.take().unwrap();
+            }
+            let received = owner.call(expected.call_id.clone(), tool).unwrap();
+            if let (
+                Reply::Message { attempt: token, .. },
+                Reply::Message {
+                    attempt: actual, ..
+                },
+            ) = (&mut expected.output, &received.output)
+            {
+                *token = actual.clone();
+                attempt = Some(actual.clone());
+            }
+            assert_eq!(expected, received);
+            count += 1;
+        }
+    }
+    assert_eq!(count, 7);
 }
 
 #[test]

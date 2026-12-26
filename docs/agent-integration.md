@@ -5,9 +5,12 @@ changed, reads the next unread message and starts one review. If the review
 finishes successfully, the host acknowledges that message. If the reviewer
 crashes, the same report can be delivered again.
 
-This is the v1 integration contract. The [wire types](../crates/protocol/src/reaction.rs)
-and their JSON schemas are available. The live watcher, MCP bridge
-and handler runner are planned components.
+The [embedded host](collaboration.md) already supports waiting, starting
+a dormant agent and responding in one channel. This page describes the
+lower-level integration contract for external hosts. The
+[wire types](../crates/protocol/src/reaction.rs) and their JSON schemas are
+available. The socket watcher, standalone MCP bridge and external handler
+runner are planned components.
 
 ## Who starts a turn?
 

@@ -10,6 +10,7 @@
 !docs/examples.md
 !docs/architecture.md
 !docs/agent-integration.md
+!docs/collaboration.md
 !protocol/v1/compatibility.json
 !protocol/v1/request.schema.json
 !protocol/v1/reply.schema.json
@@ -39,6 +40,7 @@
 !crates/board/src/lib.rs
 !crates/board/src/client.rs
 !crates/board/src/store.rs
+!crates/board/examples/team.rs
 !crates/board/tests/collaboration.rs
 !scripts/agent-context.py
 !scripts/check-agent.sh

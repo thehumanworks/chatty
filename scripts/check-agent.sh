@@ -28,6 +28,7 @@ verify() {
 
 TIMEFORMAT='Cold build and tests took %3R s'
 time verify
+cargo run --frozen --example team
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --frozen -- -D warnings
 

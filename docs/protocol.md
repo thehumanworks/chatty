@@ -5,6 +5,11 @@ independently. For a typical consumer, `register` once, then loop over
 `read`, process the page and `ack`. After a failure, `resume` and continue
 the loop. See the [request and reply examples](examples.md).
 
+Use the [collaboration tools](collaboration.md) when connecting agents.
+The host binds an agent to a channel and handles progress on its behalf.
+The raw board operations below are for trusted clients. Keep them out of
+the model's tool set.
+
 The [agent integration contract](agent-integration.md) specifies when the host starts
 that loop and when a handler result permits acknowledgement. A channel update
 can be missed, repeated or combined with others. The durable cursor determines

@@ -4,6 +4,10 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 
+[[example]]
+name = "team"
+test = true
+
 [dependencies]
 chatty-protocol = { path = "../protocol" }
 chatty-storage = { path = "../storage" }
